@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GolPusula</title>
+<meta name="claude:search" content="GolPusula: futbol maçlarına yüzdelik tahmin veren Türkçe site. İki takım yazılır, 1-X-2 olasılıkları çıkar; dünün maçları ve tahminin tutup tutmadığı görülür.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600;800&display=swap">
+<style>
+:root{--bg:#eef2f0;--card:#fff;--ink:#10231c;--mute:#566b62;--line:#cfdad4;--h:#0b7a53;--d:#c9d3ce;--a:#c2321f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a16;--card:#162620;--ink:#e8f1ed;--mute:#9bb1a8;--line:#29413a;--h:#2fbd86;--d:#45594f;--a:#f06a52;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1a16;--card:#162620;--ink:#e8f1ed;--mute:#9bb1a8;--line:#29413a;--h:#2fbd86;--d:#45594f;--a:#f06a52;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Barlow,system-ui,sans-serif;line-height:1.45}
+main{max-width:1200px;margin:auto;padding:14px 14px 40px}
+header{display:flex;gap:14px;align-items:center;background:#0b3d2c;color:#fff;border-radius:14px;padding:22px 18px;border-bottom:6px solid #ffc83d}
+h1,h2,.t{font-family:"Barlow Condensed","Arial Narrow",sans-serif}h1{margin:0;font-size:2.8rem;line-height:1;font-weight:800}header p{margin:4px 0 0}
+.uyari{background:#ffc83d;color:#2a1c00;font:800 1.5rem/1.2 "Barlow Condensed","Arial Narrow",sans-serif;padding:14px;border-radius:10px;margin:12px 0}
+h2{margin:26px 0 8px;font-size:1.7rem}p{color:var(--mute);margin:8px 0}header p{color:#d5eee3}
+input[list],select{width:100%;font:inherit;padding:11px;margin:4px 0;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+label{display:inline-block;width:100%;padding:3px 0}
+details,.m{background:var(--card);border-bottom:1px solid var(--line);padding:0 14px}.m{padding:8px 14px}summary{list-style:none;cursor:pointer;padding:14px 0}
+.t{display:flex;justify-content:space-between;gap:12px;font-weight:600;font-size:1.3rem}
+.bar{display:flex;height:10px;margin:8px 0 4px;gap:2px;transform-origin:left}
+.n{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}u{text-decoration:none}
+.x{border-top:1px dashed var(--line);padding:10px 0 14px}
+.ad{border:1px dashed var(--mute);color:var(--mute);text-align:center;padding:22px;margin:14px 0}
+body{background-image:repeating-linear-gradient(180deg,transparent 0 90px,rgba(20,160,90,.09) 90px 180px)}
+header{background:linear-gradient(120deg,#0a7d4b,#1261c9 60%,#6a2fc0);position:relative;overflow:hidden;padding-bottom:84px}
+.saha{position:absolute;left:0;right:0;bottom:0;width:100%;height:70px}
+.uyari{background:linear-gradient(90deg,#ffc83d,#ff7a2f);text-align:center}
+h2{color:var(--h)}h3{background:linear-gradient(90deg,#0a7d4b,#1261c9);color:#fff;padding:7px 14px;border-radius:8px;margin:14px 0 4px;font-size:1.05rem}
+input[list]{border-color:#1261c9}.skor{background:#ffc83d;color:#2a1c00;border-radius:6px;padding:0 10px;white-space:nowrap}
+.tarih{display:flex;gap:6px}.tarih button{width:52px;border:0;border-radius:8px;background:#0a9d58;color:#fff;font-size:1.8rem;cursor:pointer}
+.tarih input{flex:1;min-width:0;font:600 1.1rem Barlow,sans-serif;text-align:center;padding:10px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+[hidden]{display:none!important}
+.iki{display:grid;gap:0 24px;align-items:start}@media(min-width:800px){.iki{grid-template-columns:380px minmax(0,1fr)}}
+.link{display:block;margin:16px 0 0 auto;width:fit-content;background:#c2321f;color:#fff;font-weight:600;padding:12px 18px;border-radius:8px;text-decoration:none}
+header{background:linear-gradient(180deg,#07111f,#143356);border-bottom-width:3px;min-height:190px;align-items:flex-start;padding:24px}
+.saha{height:100%;z-index:0}header>*:not(.saha){position:relative;z-index:1}
+header.foto{background:linear-gradient(90deg,rgba(4,12,22,.85),rgba(4,12,22,.25)),url(banner.jpg) center/cover}header.foto .saha{display:none}
+</style></head><body><main>
+<header><svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="GolPusula logosu"><circle cx="32" cy="32" r="29" fill="none" stroke="#fff" stroke-width="4"/><path d="M45 19 37 37 19 45 27 27Z" fill="#ffc83d"/><circle cx="32" cy="32" r="4" fill="#0b3d2c"/></svg><div><h1>GolPusula</h1><p>Maçın yönünü yüzdelerle gör.</p></div><svg class="saha" viewBox="0 0 1200 180" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><radialGradient id="i"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><circle cx="760" cy="25" r="90" fill="url(#i)"/><circle cx="1130" cy="25" r="90" fill="url(#i)"/><path d="M0 120Q600 75 1200 120V135H0Z" fill="#050d18" opacity=".8"/><rect y="128" width="1200" height="52" fill="#14733f"/><path d="M0 132H1200M600 132V180" stroke="#fff" opacity=".5" stroke-width="2"/><ellipse cx="600" cy="156" rx="90" ry="20" fill="none" stroke="#fff" opacity=".5" stroke-width="2"/></svg></header>
+<div class="uyari">⚽ Yüksek oranlı tahminler 🥅</div>
+<div id="s1" class="iki"><section><h2>Maç ara</h2>
+<input list="tk" id="eh" placeholder="Ev sahibi takım" aria-label="Ev sahibi takım">
+<input list="tk" id="dp" placeholder="Deplasman takımı" aria-label="Deplasman takımı">
+<datalist id="tk"></datalist>
+<label><input type="checkbox" id="ke"> Ev sahibinde önemli eksik var</label><label><input type="checkbox" id="kd"> Deplasmanda önemli eksik var</label><label><input type="checkbox" id="ss"> Seyircisiz</label><label><input type="checkbox" id="hv"> Hava kötü</label>
+<div id="one"></div>
+</section><section><a class="link" href="#toto">🇹🇷 Spor Toto tahmini ›</a><h2>Maçlar</h2><div class="tarih"><button id="geri" aria-label="Önceki gün">‹</button><input type="date" id="gun" aria-label="Tarih"><button id="ileri" aria-label="Sonraki gün">›</button></div>
+<div id="list"></div><div class="ad">Reklam alanı</div><p>Tahminler istatistikseldir, sonuç garantisi vermez.</p>
+</section></div>
+<div id="s2" hidden><a class="link" href="#ana">‹ Ana sayfa</a><h2>🇹🇷 Spor Toto haftalık tahmin</h2><div id="toto"></div></div>
+</main>
+<script>
+const V=/*VERI*/null,TOTO=/*TOTO*/null;
+const $=i=>document.getElementById(i),tr=d=>d.split('-').reverse().join('.');
+const norm=s=>s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').trim();
+function model(mac){const T={};let hg=0,ag=0;
+  for(const [h,a,x,y] of mac){hg+=x;ag+=y;for(const [t,f,c] of [[h,x,y],[a,y,x]]){T[t]??={n:0,f:0,c:0,s:[]};T[t].n++;T[t].f+=f;T[t].c+=c;T[t].s.push(f>c?'G':f<c?'M':'B')}}
+  const EH=hg/mac.length,DP=ag/mac.length,G=(EH+DP)/2,guc=(t,k)=>(T[t][k]+4*G)/(T[t].n+4)/G;
+  return {T,EH,DP,guc}}
+function pois(k,l){let p=Math.exp(-l);for(let i=1;i<=k;i++)p*=l/i;return p}
+function hesap(m,h,a,kosul){
+  let lh=m.EH*m.guc(h,'f')*m.guc(a,'c'),la=m.DP*m.guc(a,'f')*m.guc(h,'c');
+  if(kosul){const c=i=>$(i).checked;if(c('ke')){lh*=.85;la*=1.08}if(c('kd')){la*=.85;lh*=1.08}if(c('ss')){lh*=.92;la*=1.06}if(c('hv')){lh*=.9;la*=.9}}
+  const r=[0,0,0],s=[];let o=0,kg=0,tot=0;
+  for(let i=0;i<11;i++)for(let j=0;j<11;j++){const R=-.05,z=i<2&&j<2?(i?(j?1-R:1+la*R):(j?1+lh*R:1-lh*la*R)):1,p=pois(i,lh)*pois(j,la)*z;tot+=p;r[i>j?0:i<j?2:1]+=p;if(i+j>2)o+=p;if(i&&j)kg+=p;s.push([i+'-'+j,p])}
+  const pc=v=>Math.round(v/tot*100),H=pc(r[0]),D=pc(r[1]);
+  return {p:[H,D,100-H-D],o:pc(o),kg:pc(kg),s:s.sort((x,y)=>y[1]-x[1]).slice(0,3).map(x=>`${x[0]} (%${pc(x[1])})`).join(', ')}}
+function kart(m,h,a,acik){const r=hesap(m,h,a,acik),[H,D,A]=r.p,f=t=>m.T[t].s.slice(-5).join(' ');
+  return `<details ${acik?'open':''}><summary><div class="t"><span>${h}</span><span>${a}</span></div><div class="bar"><i style="width:${H}%;background:var(--h)"></i><i style="width:${D}%;background:var(--d)"></i><i style="width:${A}%;background:var(--a)"></i></div><div class="n"><b>1: %<u data-n="${H}">${H}</u></b><span>X: %<u data-n="${D}">${D}</u></span><b>2: %<u data-n="${A}">${A}</u></b></div></summary><div class="x">Son 5: ${h} ${f(h)}, ${a} ${f(a)}<br>2,5 üst: %${r.o}, karşılıklı gol: %${r.kg}<br>Olası skorlar: ${r.s}</div></details>`}
+function say(k){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const e=[...k.querySelectorAll('u[data-n]')],b=[...k.querySelectorAll('.bar')],t0=performance.now();
+  (function adim(t){const p=Math.min(1,Math.max(0,t-t0)/900),q=1-(1-p)**3;for(const x of e)x.textContent=Math.round(x.dataset.n*q);for(const x of b)x.style.transform=`scaleX(${q})`;if(p<1)requestAnimationFrame(adim)})(t0)}
+const M={};for(const k in V)M[k]=model(V[k].mac);
+const hepsi=[...new Set(Object.values(M).flatMap(m=>Object.keys(m.T)))].sort();
+$('tk').innerHTML=hepsi.map(t=>`<option value="${t}">`).join('');
+function bul(q){q=norm(q);if(q.length<3)return [];const tam=hepsi.filter(t=>norm(t)==q);return tam.length?tam:hepsi.filter(t=>norm(t).includes(q))}
+function ara(){const H=bul($('eh').value),A=bul($('dp').value);
+  if(!H.length||!A.length){$('one').innerHTML='<p>İki takımın adını yaz (en az 3 harf), tahmin hemen çıkar.</p>';return}
+  for(const k in M)for(const h of H)for(const a of A)if(h!=a&&M[k].T[h]&&M[k].T[a]){$('one').innerHTML=`<p>${k}</p>`+kart(M[k],h,a,true);say($('one'));return}
+  $('one').innerHTML='<p>Bu iki takım aynı ligde bulunamadı. Sadece aynı ligin takımları karşılaştırılabiliyor.</p>'}
+for(const i of ['eh','dp'])$(i).oninput=ara;for(const i of ['ke','kd','ss','hv'])$(i).onchange=ara;ara();
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function liste(){const g=$('gun').value;let out='';
+  for(const k in V){const L=V[k],biten=L.mac.filter(x=>x[4]==g),gelen=L.fikstur.filter(x=>x[2]==tr(g)&&M[k].T[x[0]]&&M[k].T[x[1]]);
+    if(!biten.length&&!gelen.length)continue;
+    const once=L.mac.filter(x=>x[4]<g),m=once.length>=20?model(once):null;
+    out+=`<h3>⚽ ${k}</h3>`+biten.map(([h,a,x,y])=>{let t='';if(m&&m.T[h]&&m.T[a]){const p=hesap(m,h,a).p,i=p.indexOf(Math.max(...p)),ger=x>y?0:x<y?2:1;t=`Tahmin: ${['1','X','2'][i]} (%${p[i]}) ${i==ger?'✅':'❌'}`}
+      return `<div class="m"><div class="t"><span>${h}</span><span class="skor">${x}-${y}</span><span>${a}</span></div>${t}</div>`}).join('')+gelen.map(([h,a])=>kart(M[k],h,a)).join('')}
+  const diger=k=>['Süper Lig','Türkiye 1. Lig','Suudi Arabistan','BAE','Mısır','Fas','Cezayir','Irak','Ürdün','Kuveyt'].includes(k);
+  const avr=Object.keys(V).filter(k=>!diger(k)),var_=avr.some(k=>V[k].mac.some(x=>x[4]==g)||V[k].fikstur.some(x=>x[2]==tr(g)));
+  if(!var_&&g>=iso(new Date())){
+    const ileri=x=>x.split('.').reverse().join('-'),s=avr.flatMap(k=>V[k].fikstur.map(x=>ileri(x[2]))).filter(x=>x>g).sort()[0];
+    if(s){let ek='';for(const k of avr){const F=V[k].fikstur.filter(x=>x[2]==tr(s)&&M[k].T[x[0]]&&M[k].T[x[1]]);if(F.length)ek+=`<h3>⚽ ${k}</h3>`+F.map(([h,a])=>kart(M[k],h,a)).join('')}
+      out=`<p><b>Bu tarihte Avrupa maçı görünmüyor. Sıradaki Avrupa maçları: ${tr(s)}</b></p>`+ek+(out?`<h2>${tr(g)} maçları</h2>`+out:'')}}
+  $('list').innerHTML=out||'<p>Bu tarihte kaynakta maç yok.</p>';say($('list'))}
+function kaydir(n){const d=new Date($('gun').value+'T12:00');d.setDate(d.getDate()+n);$('gun').value=iso(d);liste()}
+$('geri').onclick=()=>kaydir(-1);$('ileri').onclick=()=>kaydir(1);$('gun').onchange=()=>$('gun').value&&liste();
+$('gun').value=iso(new Date());liste();
+const sec=(m,h,a)=>{const p=hesap(m,h,a).p,i=p.indexOf(Math.max(...p));return {s:['1','X','2'][i],y:p[i]}};
+const satir=(h,a,t,alt)=>`<div class="m"><div class="t"><span>${h}</span><span class="skor">${t}</span><span>${a}</span></div>${alt}</div>`;
+const sirala=t=>t.split('.').reverse().join('-');
+function toto(){let n=0;$('toto').innerHTML=`<p><b>${TOTO.baslik}</b></p>`+TOTO.mac.map(([h,a])=>{n++;const k=Object.keys(M).find(k=>M[k].T[h]&&M[k].T[a]);
+    if(!k)return satir(h,a,'?',`${n}. maç: veri yok`);const x=sec(M[k],h,a);return satir(h,a,x.s,`${n}. maç, ${k}, %${x.y}`)}).join('')+'<p>Resmi Spor Toto listesinden kontrol et.</p>'}
+toto();
+if(typeof Image!='undefined'){const f=new Image();f.onload=()=>document.querySelector('header').classList.add('foto');f.src='banner.jpg'}
+function sayfa(){const t=location.hash=='#toto';$('s1').hidden=t;$('s2').hidden=!t;scrollTo(0,0)}
+onhashchange=sayfa;sayfa();
+</script></body></html>
