@@ -1,6 +1,6 @@
 import csv, io, json, sys, datetime, urllib.request
 
-KOK = "https://raw.githubusercontent.com/oladeeayo/open-matchday/main/data"
+KOK = "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data"
 LIGLER = {
     "Süper Lig": "TUR_1_super-lig", "İngiltere": "ENG_1_premier-league",
     "İspanya": "ESP_1_la-liga", "İtalya": "ITA_1_serie-a", "Almanya": "GER_1_bundesliga",
