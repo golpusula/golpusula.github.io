@@ -60,6 +60,78 @@ V = dict(sorted(V.items(), key=lambda kv: 2 if kv[0] in ARAP else 1 if kv[0] in 
 if not V:
     sys.exit("Veri yok, sayfa degistirilmedi.")
 sayfa = open("sablon.html", encoding="utf-8").read().replace("/*VERI*/null", json.dumps(V, ensure_ascii=False).replace("<", "\\u003c"))
+# --- Avrupa kupalari: farkli ligleri kiyaslamak icin lig gucu ---
+import math, unicodedata
+UEFA = {"Şampiyonlar Ligi": "UEFA_1_champions-league", "Avrupa Ligi": "UEFA_1_europa-league", "Konferans Ligi": "UEFA_1_conference-league"}
+BIRINCI = ["İngiltere", "İspanya", "İtalya", "Almanya", "Fransa", "Hollanda", "Portekiz", "Belçika", "Yunanistan", "İskoçya", "Süper Lig"]
+ESAD = {"atletico madrid": "atletico de madrid", "atleti": "atletico de madrid", "paris": "paris sg", "inter escaldes": "escaldes", "bayern munich": "bayern munchen", "rennes": "stade rennais", "union sg": "union st gilloise", "hearts": "heart of midlothian",
+        "manchester city": "man city", "manchester united": "man utd", "tottenham hotspur": "spurs", "tottenham": "spurs",
+        "paris saint germain": "paris sg", "internazionale": "inter", "borussia dortmund": "dortmund",
+        "bayer leverkusen": "leverkusen", "sporting cp": "sporting lisbon", "nottingham forest": "nottm forest",
+        "vfb stuttgart": "stuttgart", "real betis": "betis", "celta vigo": "celta", "olympique lyonnais": "lyon",
+        "olympique marseille": "marseille", "eintracht frankfurt": "ein frankfurt", "union saint gilloise": "union st gilloise"}
+EK = {"fc", "cf", "sc", "ac", "as", "afc", "sk", "fk", "cp", "rc", "ssc", "losc", "ogc", "rsc", "kv", "krc", "kaa", "sv", "vfb", "tsg", "rb"}
+def sade(ad):
+    a = unicodedata.normalize("NFD", ad.lower().replace("ı", "i").replace("ø", "o"))
+    a = "".join(c for c in a if c.isalnum() or c in " -").replace("-", " ")
+    a = " ".join(w for w in a.split() if not w.isdigit())
+    a = ESAD.get(a, a)
+    return " ".join(w for w in a.split() if w not in EK) or a
+
+takimlar = {}
+for lig in BIRINCI:
+    for m in V.get(lig, {}).get("mac", []):
+        for ad in m[:2]:
+            takimlar[sade(ad)] = (lig, ad)
+
+def bul(ad):
+    a = sade(ad)
+    if a in takimlar:
+        return takimlar[a]
+    w = set(a.split())
+    aday = [v for k, v in takimlar.items() if set(k.split()) <= w or w <= set(k.split())]
+    return aday[0] if len(aday) == 1 else None
+
+kupa, gorulen, fikstur, bulunamayan = [], set(), {}, set()
+for kupa_adi, klasor in UEFA.items():
+    for r in oku(f"{klasor}/results_{kod}.csv"):
+        if not (r["ft_home"] and r["ft_away"]):
+            continue
+        anahtar = (r["date"], r["ft_home"], r["ft_away"], sade(r["home"])[:4], sade(r["away"])[:4])
+        if anahtar in gorulen:
+            continue
+        gorulen.add(anahtar)
+        bulunamayan.update(t for t in (r["home"], r["away"]) if not bul(t))
+        kupa.append((bul(r["home"]), bul(r["away"]), int(r["ft_home"]), int(r["ft_away"])))
+    for r in oku(f"{klasor}/fixtures_{kod}.csv"):
+        h, a = bul(r["home"]), bul(r["away"])
+        if r["date"] >= bugun and h and a:
+            fikstur[(r["date"], h[1], a[1])] = [kupa_adi, h[0], h[1], a[0], a[1], ".".join(reversed(r["date"].split("-")))]
+
+def oran(t, i):  # takimin kendi ligine gore gol atma (i=0) / yeme (i=1) orani
+    mac = V[t[0]]["mac"]
+    G = sum(m[2] + m[3] for m in mac) / len(mac) / 2
+    g = [(m[2], m[3]) if m[0] == t[1] else (m[3], m[2]) for m in mac if t[1] in m[:2]]
+    return (sum(x[i] for x in g) + 4 * G) / (len(g) + 4) / G
+
+EH = sum(k[2] for k in kupa) / max(len(kupa), 1)
+DP = sum(k[3] for k in kupa) / max(len(kupa), 1)
+iki = [(h, a, x, y, EH * oran(h, 0) * oran(a, 1), DP * oran(a, 0) * oran(h, 1))
+       for h, a, x, y in kupa if h and a and h[0] != a[0]]
+guc = {h[0]: 0.0 for h, *_ in iki} | {a[0]: 0.0 for _, a, *_ in iki}
+for _ in range(2000):
+    egim = {k: -8 * v for k, v in guc.items()}  # az macta ortalamaya cek
+    for h, a, x, y, lh, la in iki:
+        f = math.exp(guc[h[0]] - guc[a[0]])
+        e = (x - lh * f) - (y - la / f)
+        egim[h[0]] += e
+        egim[a[0]] -= e
+    for k in guc:
+        guc[k] += 0.003 * egim[k]
+AVR = {"eh": EH, "dp": DP, "guc": guc, "mac": len(iki), "fikstur": list(fikstur.values())}
+sayfa = sayfa.replace("/*AVR*/null", json.dumps(AVR, ensure_ascii=False).replace("<", "\\u003c"))
+print("kupa:", len(kupa), "kiyaslanan:", len(iki), "fikstur:", len(fikstur), {k: round(v, 2) for k, v in guc.items()})
+
 satirlar = [s.strip() for s in open("toto.txt", encoding="utf-8-sig") if s.strip() and not s.startswith("#")]
 toto = {"baslik": satirlar[0], "mac": [s.split(" - ") for s in satirlar[1:] if " - " in s]}
 sayfa = sayfa.replace("/*TOTO*/null", json.dumps(toto, ensure_ascii=False).replace("<", "\\u003c"))
