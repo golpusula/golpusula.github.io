@@ -66,8 +66,12 @@ function hesap(m,h,a,kosul){
   for(let i=0;i<11;i++)for(let j=0;j<11;j++){const R=-.05,z=i<2&&j<2?(i?(j?1-R:1+la*R):(j?1+lh*R:1-lh*la*R)):1,p=pois(i,lh)*pois(j,la)*z;tot+=p;r[i>j?0:i<j?2:1]+=p;if(i+j>2)o+=p;if(i&&j)kg+=p;s.push([i+'-'+j,p])}
   const pc=v=>Math.round(v/tot*100),H=pc(r[0]),D=pc(r[1]);
   return {p:[H,D,100-H-D],o:pc(o),kg:pc(kg),s:s.sort((x,y)=>y[1]-x[1]).slice(0,3).map(x=>`${x[0]} (%${pc(x[1])})`).join(', ')}}
+function gorus([H,D,A]){const acikX=D>=28&&Math.abs(H-A)<=15;
+  if(acikX)return (H>=A?'1-X':'X-2')+' · 🤝 beraberliğe açık';
+  if(Math.max(H,A)>=55)return H>A?'1':'2';
+  return H>=A?'1-X':'X-2'}
 function kart(m,h,a,acik){const r=hesap(m,h,a,acik),[H,D,A]=r.p,f=t=>m.T[t].s.slice(-5).join(' ');
-  return `<details ${acik?'open':''}><summary><div class="t"><span>${h}</span><span>${a}</span></div><div class="bar"><i style="width:${H}%;background:var(--h)"></i><i style="width:${D}%;background:var(--d)"></i><i style="width:${A}%;background:var(--a)"></i></div><div class="n"><b>1: %<u data-n="${H}">${H}</u></b><span>X: %<u data-n="${D}">${D}</u></span><b>2: %<u data-n="${A}">${A}</u></b></div></summary><div class="x">Son 5: ${h} ${f(h)}, ${a} ${f(a)}<br>2,5 üst: %${r.o}, karşılıklı gol: %${r.kg}<br>Olası skorlar: ${r.s}</div></details>`}
+  return `<details ${acik?'open':''}><summary><div class="t"><span>${h}</span><span>${a}</span></div><div class="bar"><i style="width:${H}%;background:var(--h)"></i><i style="width:${D}%;background:var(--d)"></i><i style="width:${A}%;background:var(--a)"></i></div><div class="n"><b>1: %<u data-n="${H}">${H}</u></b><span>X: %<u data-n="${D}">${D}</u></span><b>2: %<u data-n="${A}">${A}</u></b></div><div><b>Görüş: ${gorus(r.p)}</b></div></summary><div class="x">Son 5: ${h} ${f(h)}, ${a} ${f(a)}<br>2,5 üst: %${r.o}, karşılıklı gol: %${r.kg}<br>Olası skorlar: ${r.s}</div></details>`}
 function say(k){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const e=[...k.querySelectorAll('u[data-n]')],b=[...k.querySelectorAll('.bar')],t0=performance.now();
   (function adim(t){const p=Math.min(1,Math.max(0,t-t0)/900),q=1-(1-p)**3;for(const x of e)x.textContent=Math.round(x.dataset.n*q);for(const x of b)x.style.transform=`scaleX(${q})`;if(p<1)requestAnimationFrame(adim)})(t0)}
 const M={};for(const k in V)M[k]=model(V[k].mac);
@@ -84,14 +88,8 @@ function liste(){const g=$('gun').value;let out='';
   for(const k in V){const L=V[k],biten=L.mac.filter(x=>x[4]==g),gelen=L.fikstur.filter(x=>x[2]==tr(g)&&M[k].T[x[0]]&&M[k].T[x[1]]);
     if(!biten.length&&!gelen.length)continue;
     const once=L.mac.filter(x=>x[4]<g),m=once.length>=20?model(once):null;
-    out+=`<h3>⚽ ${k}</h3>`+biten.map(([h,a,x,y])=>{let t='';if(m&&m.T[h]&&m.T[a]){const p=hesap(m,h,a).p,i=p.indexOf(Math.max(...p)),ger=x>y?0:x<y?2:1;t=`Tahmin: ${['1','X','2'][i]} (%${p[i]}) ${i==ger?'✅':'❌'}`}
+    out+=`<h3>⚽ ${k} · ${tr(g)}</h3>`+biten.map(([h,a,x,y])=>{let t='';if(m&&m.T[h]&&m.T[a]){const p=hesap(m,h,a).p,i=p.indexOf(Math.max(...p)),ger=x>y?0:x<y?2:1;t=`Tahmin: ${['1','X','2'][i]} (%${p[i]}) ${i==ger?'✅':'❌'}`}
       return `<div class="m"><div class="t"><span>${h}</span><span class="skor">${x}-${y}</span><span>${a}</span></div>${t}</div>`}).join('')+gelen.map(([h,a])=>kart(M[k],h,a)).join('')}
-  const diger=k=>['Süper Lig','Türkiye 1. Lig','Suudi Arabistan','BAE','Mısır','Fas','Cezayir','Irak','Ürdün','Kuveyt'].includes(k);
-  const avr=Object.keys(V).filter(k=>!diger(k)),var_=avr.some(k=>V[k].mac.some(x=>x[4]==g)||V[k].fikstur.some(x=>x[2]==tr(g)));
-  if(!var_&&g>=iso(new Date())){
-    const ileri=x=>x.split('.').reverse().join('-'),s=avr.flatMap(k=>V[k].fikstur.map(x=>ileri(x[2]))).filter(x=>x>g).sort()[0];
-    if(s){let ek='';for(const k of avr){const F=V[k].fikstur.filter(x=>x[2]==tr(s)&&M[k].T[x[0]]&&M[k].T[x[1]]);if(F.length)ek+=`<h3>⚽ ${k}</h3>`+F.map(([h,a])=>kart(M[k],h,a)).join('')}
-      out=`<p><b>Bu tarihte Avrupa maçı görünmüyor. Sıradaki Avrupa maçları: ${tr(s)}</b></p>`+ek+(out?`<h2>${tr(g)} maçları</h2>`+out:'')}}
   $('list').innerHTML=out||'<p>Bu tarihte kaynakta maç yok.</p>';say($('list'))}
 function kaydir(n){const d=new Date($('gun').value+'T12:00');d.setDate(d.getDate()+n);$('gun').value=iso(d);liste()}
 $('geri').onclick=()=>kaydir(-1);$('ileri').onclick=()=>kaydir(1);$('gun').onchange=()=>$('gun').value&&liste();
@@ -99,10 +97,14 @@ $('gun').value=iso(new Date());liste();
 const sec=(m,h,a)=>{const p=hesap(m,h,a).p,i=p.indexOf(Math.max(...p));return {s:['1','X','2'][i],y:p[i]}};
 const satir=(h,a,t,alt)=>`<div class="m"><div class="t"><span>${h}</span><span class="skor">${t}</span><span>${a}</span></div>${alt}</div>`;
 const sirala=t=>t.split('.').reverse().join('-');
-function toto(){let n=0;$('toto').innerHTML=`<p><b>${TOTO.baslik}</b></p>`+TOTO.mac.map(([h,a])=>{n++;const k=Object.keys(M).find(k=>M[k].T[h]&&M[k].T[a]);
-    if(!k)return satir(h,a,'?',`${n}. maç: veri yok`);const x=sec(M[k],h,a);return satir(h,a,x.s,`${n}. maç, ${k}, %${x.y}`)}).join('')+'<p>Resmi Spor Toto listesinden kontrol et.</p>'}
+function toto(){const R=TOTO.mac.map(([h,d])=>{const [a,oy,not]=d.split('|').map(x=>x.trim()),k=Object.keys(M).find(k=>M[k].T[h]&&M[k].T[a]);return {h,a,oy,not,k,r:k&&hesap(M[k],h,a)}});
+  const var_=R.filter(x=>x.r),N=Math.round(var_.reduce((q,x)=>q+x.r.p[1]/100,0)),X=new Set([...var_].sort((x,y)=>y.r.p[1]-x.r.p[1]).slice(0,N));
+  $('toto').innerHTML=`<p><b>${TOTO.baslik}</b></p><p>Bu listede yaklaşık ${N} beraberlik beklenir. En yakın adaylar 🤝 ile işaretli.</p>`+R.map((x,i)=>{if(!x.r)return satir(x.h,x.a,'?',`${i+1}. maç: veri yok`);
+    const p=x.r.p,j=p.indexOf(Math.max(...p));
+    return satir(x.h,x.a,['1','X','2'][j],`${i+1}. maç · 1: %${p[0]} · X: %${p[1]} · 2: %${p[2]}${X.has(x)?' · 🤝 beraberlik adayı':''}${x.oy?`<br><b>Yorumum: ${x.oy}</b>. ${x.not||''}`:''}`)}).join('')+'<p>Ortadaki kutu istatistik tahminidir. Resmi Spor Toto listesinden kontrol et.</p>'}
 toto();
 if(typeof Image!='undefined'){const f=new Image();f.onload=()=>document.querySelector('header').classList.add('foto');f.src='banner.jpg'}
 function sayfa(){const t=location.hash=='#toto';$('s1').hidden=t;$('s2').hidden=!t;scrollTo(0,0)}
 onhashchange=sayfa;sayfa();
+const ust=document.querySelector?.('header');if(ust){ust.style.cursor='pointer';ust.title='Ana sayfa';ust.onclick=()=>{location.hash='ana';for(const i of ['eh','dp'])$(i).value='';for(const i of ['ke','kd','ss','hv'])$(i).checked=false;ara();$('gun').value=iso(new Date());liste();scrollTo(0,0)}}
 </script></body></html>
